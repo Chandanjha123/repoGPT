@@ -49,7 +49,7 @@ export default function HomePage() {
               <ArrowRight className="size-4" />
             </a>
             <Link
-              href="/login"
+              href="#how-it-works"
               className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
             >
               See how it works
@@ -57,7 +57,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
+        <section id="how-it-works" className="grid scroll-mt-20 gap-4 md:grid-cols-3">
           {[
             {
               title: "Connect GitHub",
