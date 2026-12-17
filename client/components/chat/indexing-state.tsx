@@ -28,6 +28,13 @@ export function IndexingState({
   const progress = getRepoProgress({ filesProcessed, filesTotal });
   const indexStatus = status?.indexStatus ?? repo.indexStatus;
   const errorMessage = status?.errorMessage ?? repo.errorMessage;
+  const discovering = filesTotal === 0;
+  const filesComplete = filesTotal > 0 && filesProcessed >= filesTotal;
+  const phaseText = discovering
+    ? "Discovering indexable repository files…"
+    : filesComplete
+      ? "Finalizing embeddings and repository index…"
+      : "Reading files and creating code chunks…";
 
   if (indexStatus === "FAILED") {
     return (
@@ -60,13 +67,28 @@ export function IndexingState({
         </EmptyMedia>
         <EmptyTitle>Indexing {repo.fullName}</EmptyTitle>
         <EmptyDescription>
-          {filesTotal > 0
-            ? `${filesProcessed} of ${filesTotal} files · ${chunkCount} chunks embedded`
-            : "Fetching repository files and preparing embeddings…"}
+          {phaseText}
         </EmptyDescription>
       </EmptyHeader>
-      <div className="w-full max-w-sm space-y-2">
-        <Progress value={Math.max(progress, filesTotal ? progress : 12)} />
+      <div className="w-full max-w-sm space-y-4">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Files indexed</span>
+            <span className="font-medium tabular-nums">
+              {filesProcessed} / {filesTotal || "—"}
+            </span>
+          </div>
+          <Progress value={discovering ? 8 : progress} />
+        </div>
+        <div className="flex items-center justify-between rounded-xl border bg-muted/30 px-3 py-2 text-xs">
+          <span className="text-muted-foreground">Chunks created</span>
+          <span className="flex items-center gap-2 font-medium tabular-nums">
+            {chunkCount > 0 ? chunkCount : "0"}
+            {indexStatus === "INDEXING" && (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            )}
+          </span>
+        </div>
         <p className="text-center text-xs text-muted-foreground">
           You can leave this page open — chat unlocks when indexing finishes.
         </p>

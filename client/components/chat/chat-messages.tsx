@@ -24,17 +24,19 @@ export function ChatMessages({
   messages,
   streamText,
   isLoading,
+  isStreaming,
 }: {
   repo: Repository;
   messages: ChatMessage[];
   streamText?: string;
   isLoading?: boolean;
+  isStreaming?: boolean;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamText]);
+  }, [messages, streamText, isStreaming]);
 
   if (isLoading) {
     return (
@@ -107,7 +109,7 @@ export function ChatMessages({
             );
           })}
 
-          {streamText && (
+          {(streamText || isStreaming) && (
             <Message align="start">
               <MessageAvatar>
                 <Avatar className="size-8">
@@ -119,8 +121,22 @@ export function ChatMessages({
               <MessageContent>
                 <Bubble variant="muted" align="start" className="max-w-full">
                   <BubbleContent className="w-full max-w-full px-4 py-3">
-                    <ChatMarkdown content={streamText} isStreaming />
-                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/50 align-middle" />
+                    {streamText ? (
+                      <>
+                        <ChatMarkdown content={streamText} isStreaming />
+                        <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/50 align-middle" />
+                      </>
+                    ) : (
+                      <div
+                        className="flex h-5 items-center gap-1"
+                        role="status"
+                        aria-label="Assistant is thinking"
+                      >
+                        <span className="size-1.5 animate-pulse rounded-full bg-foreground/60" />
+                        <span className="size-1.5 animate-pulse rounded-full bg-foreground/60 [animation-delay:150ms]" />
+                        <span className="size-1.5 animate-pulse rounded-full bg-foreground/60 [animation-delay:300ms]" />
+                      </div>
+                    )}
                   </BubbleContent>
                 </Bubble>
               </MessageContent>

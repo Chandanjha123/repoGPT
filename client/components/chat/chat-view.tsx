@@ -153,6 +153,7 @@ export function ChatView({ repoId }: { repoId: string }) {
                 messages={messagesQuery.data ?? []}
                 streamText={streamText}
                 isLoading={messagesQuery.isLoading}
+                isStreaming={streaming}
               />
               {puterStatus === "loading" && (
                 <p className="px-4 pb-2 text-xs text-muted-foreground" role="status">
