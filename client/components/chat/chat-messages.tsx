@@ -25,12 +25,14 @@ export function ChatMessages({
   streamText,
   isLoading,
   isStreaming,
+  awaitingResponse,
 }: {
   repo: Repository;
   messages: ChatMessage[];
   streamText?: string;
   isLoading?: boolean;
   isStreaming?: boolean;
+  awaitingResponse?: boolean;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -109,7 +111,7 @@ export function ChatMessages({
             );
           })}
 
-          {(streamText || isStreaming) && (
+          {(streamText || isStreaming || awaitingResponse) && (
             <Message align="start">
               <MessageAvatar>
                 <Avatar className="size-8">

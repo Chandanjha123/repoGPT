@@ -52,6 +52,7 @@ export function useCreateChatSession(repositoryId: string) {
 export function useStreamChat(sessionId: string | null) {
   const queryClient = useQueryClient();
   const [streaming, setStreaming] = useState(false);
+  const [awaitingResponse, setAwaitingResponse] = useState(false);
   const [streamText, setStreamText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
 
@@ -78,6 +79,7 @@ export function useStreamChat(sessionId: string | null) {
       );
 
       setStreaming(true);
+      setAwaitingResponse(true);
       setStreamText("");
 
       try {
@@ -93,6 +95,7 @@ export function useStreamChat(sessionId: string | null) {
             );
           },
           onToken: (token) => {
+            setAwaitingResponse(false);
             setStreamText((prev) => prev + token);
           },
           onAssistantMessage: (message) => {
@@ -116,6 +119,7 @@ export function useStreamChat(sessionId: string | null) {
         );
         setStreamText("");
       } finally {
+        setAwaitingResponse(false);
         setStreaming(false);
       }
     },
@@ -124,8 +128,9 @@ export function useStreamChat(sessionId: string | null) {
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
+    setAwaitingResponse(false);
     setStreaming(false);
   }, []);
 
-  return { send, stop, streaming, streamText };
+  return { send, stop, streaming, awaitingResponse, streamText };
 }

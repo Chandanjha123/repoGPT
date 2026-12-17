@@ -46,7 +46,8 @@ export function ChatView({ repoId }: { repoId: string }) {
     selectedSessionId ?? sessionsQuery.data?.[0]?.id ?? null;
 
   const messagesQuery = useChatMessages(sessionId);
-  const { send, stop, streaming, streamText } = useStreamChat(sessionId);
+  const { send, stop, streaming, awaitingResponse, streamText } =
+    useStreamChat(sessionId);
 
   useEffect(() => {
     if (!ready || sessionsQuery.isLoading) return;
@@ -154,6 +155,7 @@ export function ChatView({ repoId }: { repoId: string }) {
                 streamText={streamText}
                 isLoading={messagesQuery.isLoading}
                 isStreaming={streaming}
+                awaitingResponse={awaitingResponse}
               />
               {puterStatus === "loading" && (
                 <p className="px-4 pb-2 text-xs text-muted-foreground" role="status">
